@@ -1,0 +1,2097 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AUTOPCION OAXACA | Seminuevos &amp; ERP Corporativo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ====================================================================
+       1. SPLASH SCREEN ANIMADO
+       ==================================================================== -->
+  <div id="splash-screen" class="splash-screen">
+    <div class="splash-content">
+      <div class="brand-emblem-large">
+        <div class="logo-wordmark">
+          <span class="logo-auto">AUT</span><span class="logo-o-wrapper">O<span class="logo-o-dot"></span></span><span class="logo-pcion">PCION</span>
+        </div>
+        <div class="logo-subrow">
+          <div class="speed-dots" aria-hidden="true">
+            <span class="s-dot d1"></span>
+            <span class="s-dot d2"></span>
+            <span class="s-dot d3"></span>
+            <span class="s-dot d4"></span>
+            <span class="s-dot d5"></span>
+          </div>
+          <span class="logo-location">oaxaca</span>
+        </div>
+        <div class="logo-ribbon">
+          <span>S E M I N U E V O S</span>
+        </div>
+      </div>
+
+      <div class="splash-loader-bar">
+        <div class="splash-loader-fill"></div>
+      </div>
+      <p class="splash-status-text">Inicializando plataforma patrimonial y catálogo certificado</p>
+      <button type="button" id="btn-skip-splash" class="btn-skip-splash" onclick="document.getElementById('splash-screen').classList.add('fade-out')">
+        Entrar al sistema &rarr;
+      </button>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       2. VISTA PÚBLICA: CATÁLOGO DIRECTO DE TARJETAS FOTOGRÁFICAS
+       ==================================================================== -->
+  <div id="public-view" class="public-view">
+    <header class="public-header">
+      <div class="container header-inner">
+        <a href="#" class="brand-header-link" id="btn-reset-catalog">
+          <div class="brand-emblem-compact">
+            <div class="logo-wordmark-sm">
+              <span class="logo-auto">AUT</span><span class="logo-o-wrapper">O<span class="logo-o-dot-sm"></span></span><span class="logo-pcion">PCION</span>
+            </div>
+            <div class="logo-subrow-sm">
+              <div class="speed-dots-sm">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <span class="logo-location-sm">OAXACA • SEMINUEVOS</span>
+            </div>
+          </div>
+        </a>
+
+        <div class="header-actions">
+          <span id="public-inventory-counter" class="badge-counter">0 Unidades disponibles</span>
+          <button id="btn-open-login" class="btn-corporate-access">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span id="btn-open-login-text">Acceso Corporativo</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container public-catalog-section">
+      <div id="public-catalog-grid" class="catalog-grid">
+        <div class="empty-catalog-box">
+          <h3>Conectando con el catálogo en tiempo real...</h3>
+          <p>Sincronizando unidades disponibles en piso desde Firestore.</p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="public-footer">
+      <div class="container footer-inner">
+        <p>© <span id="footer-year">2026</span> AUTOPCION OAXACA SEMINUEVOS. Todos los derechos reservados.</p>
+        <span class="discrete-signature">By AV Abraham Villagomez</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ====================================================================
+       3. MODAL DE LOGIN CORPORATIVO (VER/OCULTAR CONTRASEÑA Y RECUPERACIÓN)
+       ==================================================================== -->
+  <div id="login-modal" class="modal-backdrop hidden">
+    <div class="modal-card login-modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">SEGURIDAD RBAC</span>
+          <h3>Acceso Corporativo Autopcion</h3>
+        </div>
+        <button id="btn-close-login" class="btn-icon-close" aria-label="Cerrar">&times;</button>
+      </div>
+
+      <form id="form-login" class="modal-body">
+        <div id="login-alert" class="alert-box hidden"></div>
+
+        <div class="form-field">
+          <label for="login-email">Correo Electrónico</label>
+          <input type="email" id="login-email" required placeholder="usuario@autopcionoax.com" autocomplete="username" />
+        </div>
+
+        <div class="form-field">
+          <label for="login-password">Contraseña</label>
+          <div class="password-input-wrap">
+            <input type="password" id="login-password" required placeholder="Ingresa tu contraseña" autocomplete="current-password" />
+            <button type="button" id="btn-toggle-login-password" class="btn-eye-toggle" aria-label="Mostrar u ocultar contraseña" title="Mostrar / Ocultar contraseña">
+              <svg id="icon-eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg id="icon-eye-closed" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="modal-actions-col">
+          <button type="submit" id="btn-submit-login" class="btn-primary-red full-width">
+            Iniciar Sesión
+          </button>
+          <button type="button" id="btn-recover-password" class="btn-text-subtle">
+            ¿Olvidaste tu contraseña? Enviar correo de recuperación
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       4. SHELL INTERNO DEL ERP CON MENÚS DESPLEGABLES POR ÁREA
+       ==================================================================== -->
+  <div id="erp-shell" class="erp-shell hidden">
+    <aside id="erp-sidebar" class="erp-sidebar">
+      <div class="sidebar-top">
+        <div class="brand-emblem-compact">
+          <div class="logo-wordmark-sm">
+            <span class="logo-auto">AUT</span><span class="logo-o-wrapper">O<span class="logo-o-dot-sm"></span></span><span class="logo-pcion">PCION</span>
+          </div>
+          <div class="logo-subrow-sm">
+            <span class="logo-location-sm">ERP CLOUD OAXACA</span>
+          </div>
+        </div>
+        <button id="btn-collapse-sidebar" class="btn-collapse" title="Colapsar / Expandir menú">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-user-card">
+        <div class="user-avatar" id="erp-user-avatar">AV</div>
+        <div class="user-meta">
+          <strong id="erp-user-name">Cargando...</strong>
+          <span id="erp-user-role-badge" class="role-badge">ROL</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="erp-sidebar-nav">
+        <!-- GRUPO 1: OPERACIÓN COMERCIAL -->
+        <div class="nav-group open" data-group="operacion">
+          <button type="button" class="nav-group-toggle">
+            <span>Operación Comercial</span>
+            <svg class="chevron-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="nav-group-items">
+            <button class="nav-item active" data-view="dashboard" data-roles="ADMIN_DIRECTOR,GERENCIA,SOCIO_INVERSIONISTA">
+              <span class="nav-code">01</span>
+              <span class="nav-label">Dashboard Dirección</span>
+            </button>
+            <button class="nav-item" data-view="inventory-master" data-roles="ADMIN_DIRECTOR,GERENCIA,SOCIO_INVERSIONISTA">
+              <span class="nav-code">02</span>
+              <span class="nav-label">Inventario Maestro</span>
+            </button>
+            <button class="nav-item" data-view="seller-portal" data-roles="ADMIN_DIRECTOR,GERENCIA,VENDEDOR">
+              <span class="nav-code">03</span>
+              <span class="nav-label">Catálogo Vendedores</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- GRUPO 2: FINANZAS Y COBRANZA -->
+        <div class="nav-group open" data-group="finanzas">
+          <button type="button" class="nav-group-toggle">
+            <span>Finanzas y Cobranza</span>
+            <svg class="chevron-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="nav-group-items">
+            <button class="nav-item" data-view="in-house-credit" data-roles="ADMIN_DIRECTOR,GERENCIA,SOCIO_INVERSIONISTA,CONTADORA">
+              <span class="nav-code">04</span>
+              <span class="nav-label">Crédito Casa (Tasa 0%)</span>
+            </button>
+            <button class="nav-item" data-view="investor-portal" data-roles="ADMIN_DIRECTOR,GERENCIA,SOCIO_INVERSIONISTA">
+              <span class="nav-code">05</span>
+              <span class="nav-label">Portal Inversionistas</span>
+            </button>
+            <button class="nav-item" data-view="accountant-portal" data-roles="ADMIN_DIRECTOR,GERENCIA,CONTADORA">
+              <span class="nav-code">06</span>
+              <span class="nav-label">Reporte Fiscal Contadora</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- GRUPO 3: ADMINISTRACIÓN Y LEGAL -->
+        <div class="nav-group open" data-group="administracion">
+          <button type="button" class="nav-group-toggle">
+            <span>Administración y Legal</span>
+            <svg class="chevron-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="nav-group-items">
+            <button class="nav-item" data-view="contracts-engine" data-roles="ADMIN_DIRECTOR,GERENCIA,CONTADORA">
+              <span class="nav-code">07</span>
+              <span class="nav-label">Motor de Contratos</span>
+            </button>
+            <button class="nav-item" data-view="fixed-costs" data-roles="ADMIN_DIRECTOR,GERENCIA">
+              <span class="nav-code">08</span>
+              <span class="nav-label">Gastos Fijos, Metas y Bot</span>
+            </button>
+            <button class="nav-item" data-view="users-rbac" data-roles="ADMIN_DIRECTOR">
+              <span class="nav-code">09</span>
+              <span class="nav-label">Usuarios, Roles y Socios</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="btn-switch-to-public" class="btn-secondary-outline full-width">
+          Ver Catálogo Público
+        </button>
+        <button id="btn-logout" class="btn-logout full-width">
+          Cerrar Sesión Segura
+        </button>
+      </div>
+    </aside>
+
+    <div class="erp-main">
+      <header class="erp-topbar">
+        <div class="topbar-left">
+          <h2 id="erp-view-title">Dashboard Dirección</h2>
+          <span id="erp-view-subtitle" class="topbar-subtitle">Ecosistema Patrimonial Cloud • Autopcion Oaxaca</span>
+        </div>
+        <div class="topbar-right">
+          <span id="readonly-audit-badge" class="pill-role hidden">MODO AUDITORÍA (SOLO LECTURA)</span>
+          <span class="status-pill-online">Sincronizado</span>
+        </div>
+      </header>
+
+      <div id="erp-content-area" class="erp-content-area">
+
+        <!-- ==============================================================
+             VISTA 1: DASHBOARD DIRECCIÓN CON FILTRO HOY/SEMANA/MES/RANGO
+             ============================================================== -->
+        <section id="view-dashboard" class="erp-view-section">
+          <div class="erp-panel-card mb-15">
+            <div class="panel-header-flex">
+              <div>
+                <span class="hero-kicker">INTELIGENCIA COMERCIAL Y ABSORCIÓN OPERATIVA</span>
+                <h3>Dashboard Ejecutivo de Dirección</h3>
+              </div>
+              <div class="header-btn-group">
+                <button type="button" id="btn-export-dashboard-csv" class="btn-secondary-outline">
+                  Exportar Reporte del Periodo (CSV)
+                </button>
+                <button type="button" id="btn-go-inventory" class="btn-secondary-outline">
+                  Inventario Maestro
+                </button>
+                <button type="button" id="btn-go-credit" class="btn-primary-red">
+                  Crédito Casa (Tasa 0%)
+                </button>
+              </div>
+            </div>
+
+            <div class="period-filter-strip mt-15">
+              <div class="filter-group">
+                <label for="dash-period-select">Periodo de Operación</label>
+                <select id="dash-period-select">
+                  <option value="ALL">Histórico Acumulado</option>
+                  <option value="TODAY">Hoy</option>
+                  <option value="WEEK">Esta Semana</option>
+                  <option value="MONTH">Este Mes</option>
+                  <option value="CUSTOM">Rango Personalizado</option>
+                </select>
+              </div>
+              <div class="filter-group hidden" id="dash-custom-from-wrap">
+                <label for="dash-date-from">Desde</label>
+                <input type="date" id="dash-date-from" />
+              </div>
+              <div class="filter-group hidden" id="dash-custom-to-wrap">
+                <label for="dash-date-to">Hasta</label>
+                <input type="date" id="dash-date-to" />
+              </div>
+              <div class="filter-group">
+                <label>Periodo Activo</label>
+                <span id="dash-period-active-label" class="period-badge">Histórico Acumulado</span>
+              </div>
+            </div>
+
+            <div class="dash-progress-bars-grid mt-15">
+              <div class="progress-metric-box">
+                <div class="progress-metric-head">
+                  <span>Progreso hacia Meta de Utilidad Mensual</span>
+                  <strong id="dash-bar-goal-label">0.0%</strong>
+                </div>
+                <div class="progress-track">
+                  <div id="dash-bar-goal-fill" class="progress-fillcrimson" style="width: 0%;"></div>
+                </div>
+              </div>
+              <div class="progress-metric-box">
+                <div class="progress-metric-head">
+                  <span>Cobertura de Gastos Fijos del Lote (vía Retención 30% Waterfall)</span>
+                  <strong id="dash-bar-fixed-label">0.0%</strong>
+                </div>
+                <div class="progress-track">
+                  <div id="dash-bar-fixed-fill" class="progress-fillsteel" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-grid-preview mb-15">
+            <div class="kpi-card">
+              <span class="kpi-label">Venta Promedio por Día</span>
+              <strong class="kpi-value" id="dash-kpi-daily-rate">0.00 autos/día</strong>
+              <span class="kpi-foot" id="dash-kpi-daily-amount">Aprox. $0 en ventas diarias</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Estimado de Autos a Fin de Mes</span>
+              <strong class="kpi-value" id="dash-kpi-proj-cars">0.0 autos</strong>
+              <span class="kpi-foot" id="dash-kpi-proj-sales">$0 estimados al cierre</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Estimado de Ganancia a Fin de Mes</span>
+              <strong class="kpi-value" id="dash-kpi-proj-profit">$0.00</strong>
+              <span class="kpi-foot" id="dash-kpi-days-progress">Avance del mes: 100%</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Meta de Ganancia del Mes</span>
+              <strong class="kpi-value" id="dash-kpi-goal-pct">0.0%</strong>
+              <span class="kpi-foot" id="dash-kpi-goal-status">Meta configurada: $0</span>
+            </div>
+          </div>
+
+          <div class="kpi-grid-preview mb-15">
+            <div class="kpi-card">
+              <span class="kpi-label">Autos Vendidos en Periodo</span>
+              <strong class="kpi-value" id="dash-kpi-sold-count">0 autos</strong>
+              <span class="kpi-foot" id="stat-breakeven-cars">Punto equilibrio: 0 autos</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Ventas Totales Cerradas</span>
+              <strong class="kpi-value" id="dash-kpi-total-revenue">$0.00</strong>
+              <span class="kpi-foot" id="dash-kpi-avg-ticket">Precio promedio: $0</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Ganancia Limpia Total</span>
+              <strong class="kpi-value" id="dash-kpi-net-profit">$0.00</strong>
+              <span class="kpi-foot" id="dash-kpi-margin-pct">Margen: 0.0% | Prom: $0/auto</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Fondo Retenido p/ Gastos (30%)</span>
+              <strong class="kpi-value" id="dash-kpi-retained-fixed">$0.00</strong>
+              <span class="kpi-foot" id="dash-kpi-fixed-coverage">Cubre 0% de gastos fijos ($0)</span>
+            </div>
+          </div>
+
+          <div class="charts-grid-2x2 mb-15">
+            <div class="erp-panel-card chart-card">
+              <div class="panel-header-flex">
+                <div>
+                  <span class="hero-kicker">TENDENCIA FINANCIERA</span>
+                  <h3>Ventas Totales, Costo y Ganancia Libre por Mes</h3>
+                </div>
+              </div>
+              <div class="chart-canvas-container">
+                <canvas id="chart-monthly-trend"></canvas>
+              </div>
+            </div>
+
+            <div class="erp-panel-card chart-card">
+              <div class="panel-header-flex">
+                <div>
+                  <span class="hero-kicker">ESTRUCTURA DE CAPITAL</span>
+                  <h3>Participación Patrimonial por Socio Inversionista</h3>
+                </div>
+              </div>
+              <div class="chart-canvas-container">
+                <canvas id="chart-investors-capital"></canvas>
+              </div>
+            </div>
+
+            <div class="erp-panel-card chart-card">
+              <div class="panel-header-flex">
+                <div>
+                  <span class="hero-kicker">RENDIMIENTO COMERCIAL</span>
+                  <h3>Volumen Vendido y Ganancia Generada por Vendedor</h3>
+                </div>
+              </div>
+              <div class="chart-canvas-container">
+                <canvas id="chart-sellers-performance"></canvas>
+              </div>
+            </div>
+
+            <div class="erp-panel-card chart-card">
+              <div class="panel-header-flex">
+                <div>
+                  <span class="hero-kicker">DISTRIBUCIÓN DE INVENTARIO</span>
+                  <h3>Unidades por Estatus Operativo en el Lote</h3>
+                </div>
+              </div>
+              <div class="chart-canvas-container">
+                <canvas id="chart-inventory-status"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-grid-preview mb-15">
+            <div class="kpi-card">
+              <span class="kpi-label">Unidades en Catálogo Público</span>
+              <strong class="kpi-value" id="stat-public-count">0</strong>
+              <span class="kpi-foot">En piso / Apartadas</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Gasto Fijo Mensual Total</span>
+              <strong class="kpi-value" id="stat-monthly-fixed-cost">$0</strong>
+              <span class="kpi-foot">Catálogo operativo activo</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Pago Total de Comisiones</span>
+              <strong class="kpi-value" id="dash-kpi-total-commissions">$0.00</strong>
+              <span class="kpi-foot" id="dash-kpi-comm-pct">0.0% sobre ventas</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Saldo por Cobrar (Crédito Casa)</span>
+              <strong class="kpi-value" id="stat-credit-risk">$0</strong>
+              <span class="kpi-foot" id="stat-whatsapp-num">WhatsApp activo</span>
+            </div>
+          </div>
+
+          <div class="module-grid-2col mb-15">
+            <div class="erp-panel-card">
+              <div class="panel-header-flex">
+                <div>
+                  <span class="hero-kicker">PRODUCTIVIDAD COMERCIAL</span>
+                  <h3>Ventas y Comisiones por Vendedor</h3>
+                </div>
+                <span class="pill-role" id="dash-top-seller-badge">Líder: —</span>
+              </div>
+              <div class="table-responsive mt-10">
+                <table class="erp-table">
+                  <thead>
+                    <tr>
+                      <th>Vendedor</th>
+                      <th>Autos</th>
+                      <th>Total Vendido</th>
+                      <th>Comisión</th>
+                      <th>Costo Autos</th>
+                      <th>Ganancia Gen.</th>
+                      <th>% Margen</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-dash-sellers"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="erp-panel-card">
+              <div class="panel-header-flex">
+                <div>
+                  <span class="hero-kicker">SERIE HISTÓRICA</span>
+                  <h3>Historial de Ventas Mes a Mes</h3>
+                </div>
+                <span class="pill-role" id="stat-waterfall-pct">Retención: 30%</span>
+              </div>
+              <div class="table-responsive mt-10">
+                <table class="erp-table">
+                  <thead>
+                    <tr>
+                      <th>Mes / Periodo</th>
+                      <th>Autos</th>
+                      <th>Total Vendido</th>
+                      <th>Comisiones</th>
+                      <th>Ganancia Libre</th>
+                      <th>% Margen</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-dash-monthly-history"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="erp-panel-card">
+            <div class="panel-header-flex">
+              <div>
+                <span class="hero-kicker">AUDITORÍA DE CIERRES COMERCIALES</span>
+                <h3>Unidades Vendidas en el Periodo Seleccionado</h3>
+              </div>
+            </div>
+            <div class="table-responsive mt-10">
+              <table class="erp-table">
+                <thead>
+                  <tr>
+                    <th>VIN / Vehículo</th>
+                    <th>Fecha Venta</th>
+                    <th>Vendedor / Pago</th>
+                    <th>Precio Toma</th>
+                    <th>Acondicionamiento</th>
+                    <th>Costo Total</th>
+                    <th>Comisión</th>
+                    <th>Precio Venta</th>
+                    <th>Ganancia Libre</th>
+                    <th>% Margen / ROI</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-dash-sold-units"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================================
+             VISTA 2: INVENTARIO MAESTRO, FONDEO Y EXPEDIENTE
+             ============================================================== -->
+        <section id="view-inventory-master" class="erp-view-section hidden">
+          <div class="kpi-grid-preview mb-15">
+            <div class="kpi-card">
+              <span class="kpi-label">Capital Total en Piso / Taller</span>
+              <strong class="kpi-value" id="inv-kpi-active-cost">$0.00</strong>
+              <span class="kpi-foot" id="inv-kpi-active-units">0 unidades activas</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Valor Lista Comercial Activo</span>
+              <strong class="kpi-value" id="inv-kpi-list-value">$0.00</strong>
+              <span class="kpi-foot" id="inv-kpi-projected-margin">Margen bruto potencial: $0</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Auditoría de Fondeo Socios</span>
+              <strong class="kpi-value" id="inv-kpi-mismatch-count">0 alertas</strong>
+              <span class="kpi-foot">Unidades donde Capital difiere del Costo</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Utilidad Neta Histórica (Vendidas)</span>
+              <strong class="kpi-value" id="inv-kpi-sold-profit">$0.00</strong>
+              <span class="kpi-foot" id="inv-kpi-avg-days">Rotación promedio: 0 días</span>
+            </div>
+          </div>
+
+          <div class="erp-panel-card mb-15">
+            <div class="panel-header-flex">
+              <div>
+                <span class="hero-kicker">CONTROL PATRIMONIAL, EXPEDIENTES Y LIQUIDACIÓN</span>
+                <h3>Inventario Maestro de Unidades</h3>
+              </div>
+              <div class="header-btn-group" id="inv-admin-actions">
+                <button type="button" id="btn-seed-real-inventory" class="btn-secondary-outline admin-only-el">
+                  Cargar 5 Unidades Base
+                </button>
+                <button type="button" id="btn-open-new-vehicle" class="btn-primary-red edit-ops-only">
+                  + Alta de Nueva Unidad (VIN)
+                </button>
+              </div>
+            </div>
+
+            <div class="inventory-filter-grid mt-15">
+              <div class="filter-group">
+                <label for="inv-search-input">Buscar por VIN, Marca, Modelo o Cliente</label>
+                <input type="text" id="inv-search-input" placeholder="Ej. 3N1CK3CD9GL216677, Mazda, Audi..." />
+              </div>
+              <div class="filter-group">
+                <label for="inv-filter-status">Estatus Operativo</label>
+                <select id="inv-filter-status">
+                  <option value="ALL">Todos los estatus</option>
+                  <option value="ACTIVE_ONLY">Activos (En piso + En taller + Apartada)</option>
+                  <option value="En piso">En piso</option>
+                  <option value="En taller">En taller</option>
+                  <option value="Apartada">Apartada</option>
+                  <option value="Vendida">Vendida</option>
+                  <option value="Baja">Baja</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <label for="inv-filter-audit">Filtro de Auditoría</label>
+                <select id="inv-filter-audit">
+                  <option value="ALL">Todas las unidades</option>
+                  <option value="MISMATCH">Con alerta de descuadre de capital</option>
+                  <option value="AGED_60">Con más de 60 días en inventario</option>
+                  <option value="NO_PHOTOS">Con menos de 5 fotografías</option>
+                  <option value="RETENTION">Liquidación retenida por Crédito Casa</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="erp-panel-card">
+            <div class="table-responsive">
+              <table class="erp-table">
+                <thead>
+                  <tr>
+                    <th>Portada / VIN / Unidad</th>
+                    <th>Estatus / Rotación</th>
+                    <th>Precio Toma / Acond.</th>
+                    <th>Costo Total</th>
+                    <th>Fondeo Socios &amp; Auditoría</th>
+                    <th>Precios / Cierre Comercial</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-inventory-master"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================================
+             VISTA 3: PORTAL DEL VENDEDOR (PRECIOS MÍNIMOS + GALERÍA 5-12 FOTOS)
+             ============================================================== -->
+        <section id="view-seller-portal" class="erp-view-section hidden">
+          <div class="kpi-grid-preview mb-15">
+            <div class="kpi-card">
+              <span class="kpi-label">Unidades Listas en Piso</span>
+              <strong class="kpi-value" id="seller-kpi-piso">0</strong>
+              <span class="kpi-foot">Disponibles para entrega inmediata</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Unidades en Taller / Preparación</span>
+              <strong class="kpi-value" id="seller-kpi-taller">0</strong>
+              <span class="kpi-foot">Preventa / Próximo ingreso a piso</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Unidades Apartadas</span>
+              <strong class="kpi-value" id="seller-kpi-apartadas">0</strong>
+              <span class="kpi-foot">Con reserva activa de cliente</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Rotación Promedio Catálogo</span>
+              <strong class="kpi-value" id="seller-kpi-avg-days">0 días</strong>
+              <span class="kpi-foot">Priorizar unidades &gt; 60 días</span>
+            </div>
+          </div>
+
+          <div class="erp-panel-card mb-15">
+            <div class="panel-header-flex">
+              <div>
+                <span class="hero-kicker">HERRAMIENTA COMERCIAL DE PISO</span>
+                <h3>Catálogo Interno para Vendedores (Precios Mínimos y Gestión de Fotografías)</h3>
+              </div>
+            </div>
+
+            <div class="inventory-filter-grid mt-15">
+              <div class="filter-group">
+                <label for="seller-search-input">Buscar por Marca, Modelo, Año, Color o VIN</label>
+                <input type="text" id="seller-search-input" placeholder="Ej. Mazda CX3, Rojo, 2021..." />
+              </div>
+              <div class="filter-group">
+                <label for="seller-filter-status">Disponibilidad</label>
+                <select id="seller-filter-status">
+                  <option value="ALL">Todas las disponibles (Piso + Taller + Apartada)</option>
+                  <option value="En piso">Solo En piso</option>
+                  <option value="En taller">Solo En taller</option>
+                  <option value="Apartada">Solo Apartadas</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <label for="seller-filter-sort">Ordenar por</label>
+                <select id="seller-filter-sort">
+                  <option value="DAYS_DESC">Mayor antigüedad en piso</option>
+                  <option value="PRICE_ASC">Precio: Menor a Mayor</option>
+                  <option value="PRICE_DESC">Precio: Mayor a Menor</option>
+                  <option value="YEAR_DESC">Año: Más recientes</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="erp-panel-card">
+            <div class="table-responsive">
+              <table class="erp-table">
+                <thead>
+                  <tr>
+                    <th>Foto / VIN</th>
+                    <th>Vehículo</th>
+                    <th>Año / Km / Color</th>
+                    <th>Llaves</th>
+                    <th>Estatus / Ingreso</th>
+                    <th>Días Inv.</th>
+                    <th>Precio Mínimo Topado</th>
+                    <th>Precio Lista</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-seller-catalog"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================================
+             VISTA 4: CRÉDITO CASA TASA 0% Y COBRANZA
+             ============================================================== -->
+        <section id="view-in-house-credit" class="erp-view-section hidden">
+          <div class="kpi-grid-preview mb-15">
+            <div class="kpi-card">
+              <span class="kpi-label">Capital Cobrado (Amortizado)</span>
+              <strong class="kpi-value" id="loan-kpi-collected">$0.00</strong>
+              <span class="kpi-foot">Recuperación acumulada</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Saldo en Riesgo / Por Cobrar</span>
+              <strong class="kpi-value" id="loan-kpi-risk">$0.00</strong>
+              <span class="kpi-foot">Capital insoluto pendiente</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Cuentas Vencidas (En Mora)</span>
+              <strong class="kpi-value" id="loan-kpi-overdue">0</strong>
+              <span class="kpi-foot" id="loan-kpi-retention-note">0 liquidaciones retenidas</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">% Recuperación Global</span>
+              <strong class="kpi-value" id="loan-kpi-recovery-pct">0.0%</strong>
+              <span class="kpi-foot">Sobre monto financiado</span>
+            </div>
+          </div>
+
+          <div class="erp-panel-card mb-15">
+            <div class="panel-header-flex">
+              <div>
+                <span class="hero-kicker">FINANCIAMIENTO PROPIO TASA 0%</span>
+                <h3>Cartera Activa e Histórica de Crédito Casa</h3>
+              </div>
+              <div class="header-btn-group">
+                <button type="button" id="btn-seed-real-loans" class="btn-secondary-outline admin-only-el">
+                  Cargar 3 Créditos Base
+                </button>
+                <button type="button" id="btn-open-manual-loan" class="btn-primary-red edit-ops-only">
+                  + Registrar Crédito Casa Manual
+                </button>
+              </div>
+            </div>
+
+            <div class="inventory-filter-grid mt-15">
+              <div class="filter-group">
+                <label for="loan-search-input">Buscar por VIN, Vehículo, Cliente o Teléfono</label>
+                <input type="text" id="loan-search-input" placeholder="Ej. Sentra, BMW..." />
+              </div>
+              <div class="filter-group">
+                <label for="loan-filter-semaphore">Semáforo de Cobranza</label>
+                <select id="loan-filter-semaphore">
+                  <option value="ALL">Todos los estados</option>
+                  <option value="ATRASADO">ATRASADO</option>
+                  <option value="PENDIENTE MES">PENDIENTE MES</option>
+                  <option value="AL DÍA">AL DÍA</option>
+                  <option value="LIQUIDADO">LIQUIDADO</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <label for="loan-filter-retention">Estado de Liquidación a Socios</label>
+                <select id="loan-filter-retention">
+                  <option value="ALL">Todos los créditos</option>
+                  <option value="RETENIDO">En Retención</option>
+                  <option value="LIBERADO">Liberado para Dispersión</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="erp-panel-card">
+            <div class="table-responsive">
+              <table class="erp-table">
+                <thead>
+                  <tr>
+                    <th>VIN / Unidad</th>
+                    <th>Cliente / Contacto / Dirección</th>
+                    <th>Venta / Enganche</th>
+                    <th>Financiado / Plazo</th>
+                    <th>Mensualidad / Día Pago</th>
+                    <th>Amortizado / Saldo</th>
+                    <th>Vencimiento / Semáforo</th>
+                    <th>Retención / Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-in-house-loans"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================================
+             VISTA 5: PORTAL DE SOCIOS INVERSIONISTAS (AUDITORÍA SOLO LECTURA)
+             ============================================================== -->
+        <section id="view-investor-portal" class="erp-view-section hidden">
+          <div class="erp-panel-card mb-15">
+            <div class="panel-header-flex">
+              <div>
+                <span class="hero-kicker">RENDIMIENTO PATRIMONIAL Y PARTICIPACIÓN DE CAPITAL</span>
+                <h3 id="investor-portal-title">Portal de Socios Inversionistas</h3>
+              </div>
+              <div class="header-btn-group" id="investor-selector-box">
+                <div class="filter-group" style="min-width: 250px;">
+                  <label for="investor-scope-select">Vista de Socio</label>
+                  <select id="investor-scope-select">
+                    <option value="ALL">Fondo Consolidado (Todos los Socios)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-grid-preview mb-15">
+            <div class="kpi-card">
+              <span class="kpi-label">Inversión Total Histórica</span>
+              <strong class="kpi-value" id="invp-kpi-historical-cap">$0.00</strong>
+              <span class="kpi-foot" id="invp-kpi-share-pool">100.0% del pool total</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Capital en Inventario Activo</span>
+              <strong class="kpi-value" id="invp-kpi-active-cap">$0.00</strong>
+              <span class="kpi-foot" id="invp-kpi-active-count">En unidades en piso / taller</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Capital Unidades Vendidas</span>
+              <strong class="kpi-value" id="invp-kpi-sold-cap">$0.00</strong>
+              <span class="kpi-foot" id="invp-kpi-sold-count">Capital recuperado / liquidado</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Ganancia Acumulada &amp; ROI</span>
+              <strong class="kpi-value" id="invp-kpi-total-profit">$0.00</strong>
+              <span class="kpi-foot" id="invp-kpi-roi-pct">ROI sobre capital vendido: 0.00%</span>
+            </div>
+          </div>
+
+          <div id="investor-fund-summary-card" class="erp-panel-card mb-15">
+            <div class="panel-header-flex">
+              <div>
+                <span class="hero-kicker">MATRIZ DE CAPITAL DEL FONDO</span>
+                <h3>Resumen Ejecutivo por Socio Accionista</h3>
+              </div>
+            </div>
+            <div class="table-responsive mt-10">
+              <table class="erp-table">
+                <thead>
+                  <tr>
+                    <th>Socio Accionista</th>
+                    <th>Inversión Total Histórica</th>
+                    <th>% Participación</th>
+                    <th>Capital en Inventario Activo</th>
+                    <th>Capital Unidades Vendidas</th>
+                    <th>Ganancia Histórica</th>
+                    <th>Retorno (ROI)</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-investor-fund-summary"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="erp-panel-card">
+            <div class="panel-header-flex">
+              <div>
+                <span class="hero-kicker">CARTERA DE UNIDADES FONDEADAS</span>
+                <h3>Desglose de Participaciones, Utilidades y Devolución Total por Unidad</h3>
+              </div>
+              <div class="filter-group" style="min-width: 210px;">
+                <select id="invp-filter-unit-status">
+                  <option value="ALL">Todas las unidades fondeadas</option>
+                  <option value="ACTIVE">Solo Capital Activo</option>
+                  <option value="SOLD">Solo Unidades Vendidas</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-responsive mt-10">
+              <table class="erp-table">
+                <thead>
+                  <tr>
+                    <th>VIN / Unidad</th>
+                    <th>Estatus</th>
+                    <th>Costo Total Unidad</th>
+                    <th>Capital Aportado</th>
+                    <th>% Part. en Unidad</th>
+                    <th>Ganancia Asignada</th>
+                    <th>Devolución Total</th>
+                    <th>Estado Dispersión</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-investor-units-detail"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================================
+             VISTA 6: REPORTE FISCAL CONTADORA (SOLO UNIDADES VENDIDAS + FECHAS)
+             ============================================================== -->
+        <section id="view-accountant-portal" class="erp-view-section hidden">
+          <div class="kpi-grid-preview mb-15">
+            <div class="kpi-card">
+              <span class="kpi-label">Unidades Vendidas en Periodo</span>
+              <strong class="kpi-value" id="acc-kpi-total-units">0</strong>
+              <span class="kpi-foot">Exclusivo operaciones cerradas</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Suma Precios de Toma</span>
+              <strong class="kpi-value" id="acc-kpi-total-toma">$0.00</strong>
+              <span class="kpi-foot">Base de costo de adquisición</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Suma Precios de Venta</span>
+              <strong class="kpi-value" id="acc-kpi-total-venta">$0.00</strong>
+              <span class="kpi-foot">Ingresos brutos por enajenación</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Desembolsos &amp; Bonos Banco</span>
+              <strong class="kpi-value" id="acc-kpi-total-desembolso">$0.00</strong>
+              <span class="kpi-foot" id="acc-kpi-total-bonos">Bonos financieros: $0.00</span>
+            </div>
+          </div>
+
+          <div class="erp-panel-card mb-15">
+            <div class="panel-header-flex">
+              <div>
+                <span class="hero-kicker">AUDITORÍA CONTABLE Y FACTURACIÓN (UNIDADES VENDIDAS)</span>
+                <h3>Reporte Fiscal para Contador</h3>
+              </div>
+              <div class="header-btn-group">
+                <button type="button" id="btn-export-accountant-csv" class="btn-primary-red">
+                  Exportar Reporte Fiscal (CSV / Excel)
+                </button>
+              </div>
+            </div>
+
+            <div class="period-filter-strip mt-15">
+              <div class="filter-group">
+                <label for="acc-period-select">Periodo de Venta</label>
+                <select id="acc-period-select">
+                  <option value="ALL">Histórico Acumulado</option>
+                  <option value="TODAY">Hoy</option>
+                  <option value="WEEK">Esta Semana</option>
+                  <option value="MONTH">Este Mes</option>
+                  <option value="CUSTOM">Rango Personalizado</option>
+                </select>
+              </div>
+              <div class="filter-group hidden" id="acc-custom-from-wrap">
+                <label for="acc-date-from">Desde</label>
+                <input type="date" id="acc-date-from" />
+              </div>
+              <div class="filter-group hidden" id="acc-custom-to-wrap">
+                <label for="acc-date-to">Hasta</label>
+                <input type="date" id="acc-date-to" />
+              </div>
+              <div class="filter-group">
+                <label for="acc-filter-docs">Estado de Factura Fiscal</label>
+                <select id="acc-filter-docs">
+                  <option value="ALL">Todas las vendidas</option>
+                  <option value="WITH_INVOICE">Con Factura Fiscal</option>
+                  <option value="MISSING_INVOICE">Pendientes de Factura</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mt-10">
+              <div class="filter-group">
+                <label for="acc-search-input">Buscar por VIN, Marca, Modelo, Cliente o Folio Factura</label>
+                <input type="text" id="acc-search-input" placeholder="Ej. FAC-2026..." />
+              </div>
+            </div>
+          </div>
+
+          <div class="erp-panel-card">
+            <div class="table-responsive">
+              <table class="erp-table">
+                <thead>
+                  <tr>
+                    <th>VIN / Vehículo / Año</th>
+                    <th>Fecha / Modalidad</th>
+                    <th>Nombre del Cliente</th>
+                    <th>Precio de Toma</th>
+                    <th>Precio de Venta</th>
+                    <th>Monto Enganche</th>
+                    <th>Desembolso</th>
+                    <th>Bono Banco</th>
+                    <th>Folio / Expedientes</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-accountant-report"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================================
+             VISTA 7: MOTOR DE IMPRESIÓN DE CONTRATOS Y ACUSES
+             ============================================================== -->
+        <section id="view-contracts-engine" class="erp-view-section hidden">
+          <div class="erp-panel-card mb-15 no-print-zone">
+            <div class="panel-header-flex">
+              <div>
+                <span class="hero-kicker">INSTRUMENTOS CONTRACTUALES Y FINIQUITOS</span>
+                <h3>Motor de Contratos, Actas de Liquidación y Acuses (Tamaño Carta / PDF)</h3>
+              </div>
+              <div class="header-btn-group">
+                <button type="button" id="btn-toggle-doc-edit" class="btn-secondary-outline">
+                  Habilitar Edición Libre en Hoja
+                </button>
+                <button type="button" id="btn-open-vin-dossier-from-doc" class="btn-secondary-outline">
+                  Subir Firmado a Bóveda del VIN
+                </button>
+                <button type="button" id="btn-print-legal-doc" class="btn-primary-red">
+                  Imprimir / Guardar PDF (1 Cuartilla)
+                </button>
+              </div>
+            </div>
+
+            <div class="form-row-4 mt-15">
+              <div class="form-field">
+                <label for="contract-vin-select">1. Seleccionar Unidad (VIN)</label>
+                <select id="contract-vin-select">
+                  <option value="">Selecciona una unidad del inventario...</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="contract-template-select">2. Tipo de Documento Oficial</label>
+                <select id="contract-template-select">
+                  <option value="CONTRATO_ENTREGA">1. Contrato de Compraventa y Checklist de Entrega</option>
+                  <option value="RECIBO_LIQUIDACION">2. Acta Ejecutiva de Liquidación y Finiquito a Socios</option>
+                  <option value="ACUSE_COMISION">3. Acuse de Recibo y Pago de Comisión a Vendedor</option>
+                  <option value="CONTRATO_INVERSION">4. Contrato de Inversión Conjunta por Unidad</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="contract-rep-name">Representante Legal Autopcion</label>
+                <input type="text" id="contract-rep-name" value="C. LEONEL ARREOLA LEÓN" />
+              </div>
+              <div class="form-field">
+                <label for="contract-issue-date">Fecha de Emisión</label>
+                <input type="date" id="contract-issue-date" />
+              </div>
+            </div>
+
+            <div class="form-row-3 mt-10">
+              <div class="form-field">
+                <label for="contract-custom-folio">Folio del Instrumento</label>
+                <input type="text" id="contract-custom-folio" placeholder="Automático o editable" />
+              </div>
+              <div class="form-field">
+                <label for="contract-counterparty-override">Contraparte (Comprador / Vendedor / Socio)</label>
+                <input type="text" id="contract-counterparty-override" placeholder="Se autocompleta según el VIN..." />
+              </div>
+              <div class="form-field">
+                <label for="contract-extra-observations">Observaciones / Cláusula Adicional</label>
+                <input type="text" id="contract-extra-observations" placeholder="Opcional..." />
+              </div>
+            </div>
+          </div>
+
+          <div class="print-preview-wrapper">
+            <div id="printable-legal-sheet" class="printable-legal-sheet" contenteditable="false"></div>
+          </div>
+        </section>
+
+        <!-- ==============================================================
+             VISTA 8: GASTOS FIJOS, METAS Y CONFIGURACIÓN BOT TELEGRAM
+             ============================================================== -->
+        <section id="view-fixed-costs" class="erp-view-section hidden">
+          <div class="kpi-grid-preview mb-15">
+            <div class="kpi-card">
+              <span class="kpi-label">Gasto Fijo Mensual</span>
+              <strong class="kpi-value" id="fc-kpi-monthly">$0.00</strong>
+              <span class="kpi-foot">Suma convertida a mes</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Gasto Fijo Anual</span>
+              <strong class="kpi-value" id="fc-kpi-annual">$0.00</strong>
+              <span class="kpi-foot">Proyección 12 meses</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Punto de Equilibrio (Autos/Mes)</span>
+              <strong class="kpi-value" id="fc-kpi-breakeven">0.00 autos</strong>
+              <span class="kpi-foot" id="fc-kpi-absorption-note">Con retención del 30%</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Meta de Utilidad Mensual</span>
+              <strong class="kpi-value" id="fc-kpi-target-profit">$0.00</strong>
+              <span class="kpi-foot">Editable por dirección</span>
+            </div>
+          </div>
+
+          <div class="module-grid-2col mb-15">
+            <div class="erp-panel-card">
+              <span class="hero-kicker">REGLAS FINANCIERAS EDITABLES</span>
+              <h3>Parámetros de Cascada, Margen y Metas</h3>
+              <p class="panel-desc">Ajusta el porcentaje fijo de retención del lote, margen mínimo sugerido y meta mensual.</p>
+
+              <form id="form-system-settings" class="erp-form">
+                <div class="form-row-2">
+                  <div class="form-field">
+                    <label for="set-waterfall-pct">% Retención Gastos Fijos (Waterfall)</label>
+                    <input type="number" step="0.1" min="0" max="100" id="set-waterfall-pct" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="set-markup-pct">% Margen Mínimo Topado Sugerido</label>
+                    <input type="number" step="0.1" min="0" max="100" id="set-markup-pct" required />
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-field">
+                    <label for="set-avg-margin">Margen Promedio Estimado / Auto (MXN)</label>
+                    <input type="number" step="100" min="1" id="set-avg-margin" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="set-monthly-goal">Meta de Ganancia Mensual (MXN)</label>
+                    <input type="number" step="100" min="0" id="set-monthly-goal" required />
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label for="set-whatsapp-phone">WhatsApp Comercial para Clientes (Con lada 521)</label>
+                  <input type="text" id="set-whatsapp-phone" required placeholder="5219512279347" />
+                </div>
+
+                <button type="submit" class="btn-primary-red full-width">
+                  Guardar Parámetros y Metas del Lote
+                </button>
+              </form>
+            </div>
+
+            <div class="erp-panel-card">
+              <span class="hero-kicker">CATÁLOGO OPERATIVO DEL LOTE</span>
+              <h3>Agregar o Actualizar Gasto Fijo</h3>
+              <p class="panel-desc">Conversión automática de gastos Semanales (<code>×52/12</code>) y Anuales (<code>÷12</code>).</p>
+
+              <form id="form-fixed-cost" class="erp-form">
+                <input type="hidden" id="fc-edit-id" value="" />
+                <div class="form-field">
+                  <label for="fc-concepto">Concepto de Gasto Fijo</label>
+                  <input type="text" id="fc-concepto" required placeholder="Ej. Luz, Aseo oficina, Sueldo..." />
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-field">
+                    <label for="fc-periodicidad">Periodicidad</label>
+                    <select id="fc-periodicidad" required>
+                      <option value="Mensual">Mensual</option>
+                      <option value="Semanal">Semanal</option>
+                      <option value="Anual">Anual</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label for="fc-monto">Monto Original (MXN)</label>
+                    <input type="number" step="0.01" min="0" id="fc-monto" required placeholder="0.00" />
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <button type="submit" id="btn-save-fc" class="btn-primary-red">
+                    + Guardar Gasto Fijo
+                  </button>
+                  <button type="button" id="btn-seed-default-costs" class="btn-secondary-outline admin-only-el">
+                    Cargar 12 Gastos Base
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- CONFIGURACIÓN DEL BOT DE TELEGRAM (SOLO ADMIN_DIRECTOR) -->
+          <div class="erp-panel-card mb-15 admin-only-el" id="telegram-config-card">
+            <div class="panel-header-flex">
+              <div>
+                <span class="hero-kicker">NOTIFICACIONES AUTOMÁTICAS A SOCIOS</span>
+                <h3>Integración Bot de Telegram (Disparo al Marcar Unidad Vendida)</h3>
+                <p class="panel-desc">Cada vez que Gerencia o Administración cierre una venta, se enviará el desglose de costo, retención del lote, utilidad y precio de venta al grupo de socios.</p>
+              </div>
+              <button type="button" id="btn-test-telegram" class="btn-secondary-outline">
+                Enviar Mensaje de Prueba
+              </button>
+            </div>
+
+            <form id="form-telegram-settings" class="erp-form">
+              <div id="telegram-alert-box" class="alert-box hidden"></div>
+              <div class="form-row-3">
+                <div class="form-field">
+                  <label for="tg-bot-token">HTTP API Token (@BotFather)</label>
+                  <input type="password" id="tg-bot-token" placeholder="7123456789:AAH..." autocomplete="off" />
+                </div>
+                <div class="form-field">
+                  <label for="tg-chat-id">Chat ID del Grupo de Socios (Negativo)</label>
+                  <input type="text" id="tg-chat-id" placeholder="-1002345678901" />
+                </div>
+                <div class="form-field">
+                  <label for="tg-enabled">Estado de Alertas Automáticas</label>
+                  <select id="tg-enabled">
+                    <option value="true">ACTIVAS (Enviar en cada venta)</option>
+                    <option value="false">PAUSADAS</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="btn-primary-red">Guardar Credenciales de Telegram</button>
+            </form>
+          </div>
+
+          <div class="erp-panel-card">
+            <div class="panel-header-flex">
+              <div>
+                <span class="hero-kicker">MATRIZ DE ABSORCIÓN OPERATIVA</span>
+                <h3>Desglose de Gastos Fijos del Lote</h3>
+              </div>
+            </div>
+            <div class="table-responsive mt-10">
+              <table class="erp-table">
+                <thead>
+                  <tr>
+                    <th>Concepto de Gasto Fijo</th>
+                    <th>Periodicidad</th>
+                    <th>Monto Original</th>
+                    <th>Monto Mensual</th>
+                    <th>Monto Anual</th>
+                    <th>% Incidencia</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-fixed-costs"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================================
+             VISTA 9: USUARIOS, ROLES (5 ROLES) & SOCIOS INVERSIONISTAS
+             ============================================================== -->
+        <section id="view-users-rbac" class="erp-view-section hidden">
+          <div class="module-grid-2col">
+            <div class="erp-panel-card">
+              <span class="hero-kicker">CONTROL DE ACCESOS (5 ROLES RBAC)</span>
+              <h3>Crear / Registrar Usuario del Sistema</h3>
+              <p class="panel-desc">Crea cuentas para Gerencia, Socios, Vendedores o Contador sin cerrar tu sesión de Administrador.</p>
+
+              <form id="form-create-user" class="erp-form">
+                <div id="user-form-alert" class="alert-box hidden"></div>
+
+                <div class="form-field">
+                  <label for="new-user-name">Nombre Completo</label>
+                  <input type="text" id="new-user-name" required placeholder="Ej. Leonel / Armando / Contadora" />
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-field">
+                    <label for="new-user-email">Correo de Acceso</label>
+                    <input type="email" id="new-user-email" required placeholder="usuario@autopcionoax.com" />
+                  </div>
+                  <div class="form-field">
+                    <label for="new-user-password">Contraseña Inicial</label>
+                    <input type="text" id="new-user-password" required minlength="6" placeholder="Mínimo 6 caracteres" />
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-field">
+                    <label for="new-user-role">Rol en el Sistema</label>
+                    <select id="new-user-role" required>
+                      <option value="GERENCIA">GERENCIA (Altas, ediciones, ventas y operación)</option>
+                      <option value="SOCIO_INVERSIONISTA">SOCIO (Auditoría completa solo lectura)</option>
+                      <option value="VENDEDOR">VENDEDOR (Catálogo mínimos y fotos 5-12)</option>
+                      <option value="CONTADORA">CONTADOR (Solo reporte fiscal de vendidas)</option>
+                      <option value="ADMIN_DIRECTOR">ADMINISTRADOR (Control total y borrado)</option>
+                    </select>
+                  </div>
+
+                  <div class="form-field hidden" id="field-investor-link">
+                    <label for="new-user-investor-id">Alcance de Socio</label>
+                    <select id="new-user-investor-id"></select>
+                  </div>
+                </div>
+
+                <button type="submit" id="btn-create-user" class="btn-primary-red full-width">
+                  + Crear Usuario y Asignar Permisos
+                </button>
+              </form>
+            </div>
+
+            <div class="erp-panel-card">
+              <span class="hero-kicker">FONDO DE INVERSIÓN</span>
+              <h3>Catálogo de Socios Inversionistas</h3>
+              <p class="panel-desc">Socios disponibles en la matriz de aportación de capital al ingresar o liquidar cada unidad.</p>
+
+              <form id="form-add-investor" class="inline-add-form">
+                <input type="text" id="new-investor-id" required placeholder="ID corto (ej. carlos)" />
+                <input type="text" id="new-investor-name" required placeholder="Nombre visible (ej. Carlos)" />
+                <button type="submit" class="btn-primary-red">+ Agregar Socio</button>
+              </form>
+
+              <div class="table-responsive">
+                <table class="erp-table">
+                  <thead>
+                    <tr>
+                      <th>ID Socio</th>
+                      <th>Nombre</th>
+                      <th>Estatus</th>
+                      <th>Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-investors-catalog"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="erp-panel-card mt-15">
+            <div class="panel-header-flex">
+              <div>
+                <span class="hero-kicker">DIRECTORIO DE ACCESOS</span>
+                <h3>Usuarios Registrados en el Sistema</h3>
+              </div>
+            </div>
+            <div class="table-responsive mt-10">
+              <table class="erp-table">
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Rol Asignado</th>
+                    <th>Socio Vinculado</th>
+                    <th>Estado</th>
+                    <th>Control</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-users-list"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <footer class="erp-internal-footer">
+        <span>AUTOPCION OAXACA SEMINUEVOS • ERP CLOUD</span>
+        <span class="discrete-signature">By AV Abraham Villagomez</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       5. MODAL ALTA / EDICIÓN DE UNIDAD Y FONDEO DE SOCIOS
+       ==================================================================== -->
+  <div id="vehicle-form-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-xl">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">FICHA MAESTRA Y ESTRUCTURA DE CAPITAL</span>
+          <h3 id="vehicle-modal-title">Alta de Unidad en Inventario</h3>
+        </div>
+        <button type="button" id="btn-close-vehicle-modal" class="btn-icon-close">&times;</button>
+      </div>
+
+      <form id="form-vehicle-master" class="modal-body modal-scroll-body">
+        <div id="vehicle-form-alert" class="alert-box hidden"></div>
+
+        <div class="form-section-box">
+          <h4 class="form-section-title">1. Identificación VIN (17 Caracteres) y Ficha Técnica</h4>
+          <div class="form-row-4">
+            <div class="form-field">
+              <label for="veh-vin">VIN / N° de Serie (17 chars)</label>
+              <input type="text" id="veh-vin" maxlength="17" required placeholder="Ej. 3N1CK3CD9GL216677" style="text-transform: uppercase; font-family: monospace;" />
+              <small id="vin-validation-badge" class="field-hint">0 / 17 caracteres</small>
+            </div>
+            <div class="form-field">
+              <label for="veh-tipo-adquisicion">Tipo de Ingreso</label>
+              <select id="veh-tipo-adquisicion">
+                <option value="Propia">Adquisición Propia / Socios</option>
+                <option value="Consignación">Consignación (Capital Socios $0)</option>
+                <option value="Toma a Cuenta">Recibido a Cuenta (Trade-In)</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="veh-estatus">Estatus Operativo</label>
+              <select id="veh-estatus">
+                <option value="En piso">En piso (Visible en Catálogo)</option>
+                <option value="En taller">En taller (Solo vista interna)</option>
+                <option value="Apartada">Apartada (Con anticipo)</option>
+                <option value="Vendida">Vendida</option>
+                <option value="Baja">Baja</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="veh-fecha-ingreso">Fecha de Ingreso</label>
+              <input type="date" id="veh-fecha-ingreso" required />
+            </div>
+          </div>
+
+          <div class="form-row-4 mt-10">
+            <div class="form-field">
+              <label for="veh-marca">Marca</label>
+              <input type="text" id="veh-marca" required placeholder="Ej. MAZDA, NISSAN, AUDI" />
+            </div>
+            <div class="form-field">
+              <label for="veh-modelo">Modelo</label>
+              <input type="text" id="veh-modelo" required placeholder="Ej. CX3, MARCH, Q2" />
+            </div>
+            <div class="form-field">
+              <label for="veh-version">Versión</label>
+              <input type="text" id="veh-version" required placeholder="Ej. GRAND TOURING" />
+            </div>
+            <div class="form-field">
+              <label for="veh-anio">Año Modelo</label>
+              <input type="number" id="veh-anio" min="1990" max="2030" required placeholder="2021" />
+            </div>
+          </div>
+
+          <div class="form-row-4 mt-10">
+            <div class="form-field">
+              <label for="veh-km">Kilometraje</label>
+              <input type="number" id="veh-km" min="0" step="1" required placeholder="78000" />
+            </div>
+            <div class="form-field">
+              <label for="veh-color">Color Exterior</label>
+              <input type="text" id="veh-color" required placeholder="Ej. ROJO BRILLANTE" />
+            </div>
+            <div class="form-field">
+              <label for="veh-llaves">Juego de Llaves</label>
+              <select id="veh-llaves">
+                <option value="2 llaves">2 llaves</option>
+                <option value="1 llave">1 llave</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="veh-tradein-vin">VIN Origen (Si fue Toma a Cuenta)</label>
+              <input type="text" id="veh-tradein-vin" maxlength="17" placeholder="Opcional" style="text-transform: uppercase;" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section-box">
+          <h4 class="form-section-title">2. Estructura de Costos y Precios de Comercialización</h4>
+          <div class="form-row-3">
+            <div class="form-field">
+              <label for="veh-precio-toma">Precio de Toma / Compra (MXN)</label>
+              <input type="number" step="0.01" min="0" id="veh-precio-toma" required value="0" />
+            </div>
+            <div class="form-field">
+              <label for="veh-gasto-placas">Gasto Placas / Gestoría</label>
+              <input type="number" step="0.01" min="0" id="veh-gasto-placas" value="0" />
+            </div>
+            <div class="form-field">
+              <label for="veh-gasto-refacturacion">Gasto Refacturación</label>
+              <input type="number" step="0.01" min="0" id="veh-gasto-refacturacion" value="0" />
+            </div>
+          </div>
+
+          <div class="form-row-3 mt-10">
+            <div class="form-field">
+              <label for="veh-gasto-hojalateria">Gasto Hojalatería y Pintura</label>
+              <input type="number" step="0.01" min="0" id="veh-gasto-hojalateria" value="0" />
+            </div>
+            <div class="form-field">
+              <label for="veh-gasto-mecanico">Gasto Mecánico</label>
+              <input type="number" step="0.01" min="0" id="veh-gasto-mecanico" value="0" />
+            </div>
+            <div class="form-field">
+              <label for="veh-gasto-estetica">Estética Automotriz</label>
+              <input type="number" step="0.01" min="0" id="veh-gasto-estetica" value="0" />
+            </div>
+          </div>
+
+          <div class="form-row-3 mt-10 cost-summary-strip">
+            <div class="form-field">
+              <label for="veh-costo-total">Costo Total Adquisición (Automático)</label>
+              <input type="number" step="0.01" id="veh-costo-total" readonly class="input-readonly-highlight" />
+            </div>
+            <div class="form-field">
+              <label for="veh-precio-minimo">
+                Precio Mínimo Topado
+                <label class="inline-check-label">
+                  <input type="checkbox" id="veh-override-minimo" /> Editar manual
+                </label>
+              </label>
+              <input type="number" step="0.01" min="0" id="veh-precio-minimo" required />
+            </div>
+            <div class="form-field">
+              <label for="veh-precio-lista">Precio Venta Final / Lista (Público)</label>
+              <input type="number" step="0.01" min="0" id="veh-precio-lista" required />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section-box">
+          <div class="section-header-inline">
+            <h4 class="form-section-title">3. Matriz de Aportación de Capital por Socio</h4>
+            <button type="button" id="btn-autofill-leonel" class="btn-table-sm">
+              Asignar 100% Capital a Leonel
+            </button>
+          </div>
+
+          <div id="capital-mismatch-banner" class="mismatch-banner hidden"></div>
+          <div id="investors-contribution-grid" class="form-row-4 mt-10"></div>
+        </div>
+
+        <div class="form-section-box">
+          <h4 class="form-section-title">4. Control Legal, Apartado y Notas</h4>
+          <div class="checklist-grid">
+            <label class="check-card"><input type="checkbox" id="chk-factura-orig" /> Factura de Origen + Secuencia</label>
+            <label class="check-card"><input type="checkbox" id="chk-repuve" /> Consulta REPUVE / OCRA Limpia</label>
+            <label class="check-card"><input type="checkbox" id="chk-tenencias" /> Tenencias / Baja Verificada</label>
+            <label class="check-card"><input type="checkbox" id="chk-inspeccion" /> Inspección Mecánica Firmada</label>
+          </div>
+
+          <div class="form-row-3 mt-10" id="apartado-fields-row">
+            <div class="form-field">
+              <label for="veh-apartado-cliente">Cliente que Aparta</label>
+              <input type="text" id="veh-apartado-cliente" placeholder="Nombre del prospecto" />
+            </div>
+            <div class="form-field">
+              <label for="veh-apartado-monto">Monto de Apartado (MXN)</label>
+              <input type="number" step="0.01" min="0" id="veh-apartado-monto" value="0" />
+            </div>
+            <div class="form-field">
+              <label for="veh-apartado-vence">Vigencia del Apartado</label>
+              <input type="date" id="veh-apartado-vence" />
+            </div>
+          </div>
+
+          <div class="form-field mt-10">
+            <label for="veh-notas">Notas Generales</label>
+            <input type="text" id="veh-notas" placeholder="Observaciones..." />
+          </div>
+        </div>
+
+        <div class="modal-footer-bar">
+          <button type="button" id="btn-cancel-vehicle-modal" class="btn-secondary-outline">Cancelar</button>
+          <button type="submit" id="btn-save-vehicle-master" class="btn-primary-red">
+            Guardar Ficha Maestra y Sincronizar Catálogo
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       6. MODAL EXPEDIENTE INTEGRAL (GASTOS, GALERÍA 5-12 FOTOS, DOCS)
+       ==================================================================== -->
+  <div id="dossier-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-xl">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker" id="dossier-vin-kicker">EXPEDIENTE DIGITAL EN FIREBASE STORAGE</span>
+          <h3 id="dossier-vehicle-title">Expediente de Unidad</h3>
+        </div>
+        <button type="button" id="btn-close-dossier-modal" class="btn-icon-close">&times;</button>
+      </div>
+
+      <div class="dossier-tabs-bar">
+        <button type="button" class="dossier-tab active" data-dtab="tab-expenses" id="dtab-btn-expenses">Bitácora de Acondicionamiento</button>
+        <button type="button" class="dossier-tab" data-dtab="tab-photos" id="dtab-btn-photos">Galería Fotográfica (5 a 12 Fotos)</button>
+        <button type="button" class="dossier-tab" data-dtab="tab-docs" id="dtab-btn-docs">Expediente Legal Privado</button>
+      </div>
+
+      <div class="modal-body modal-scroll-body">
+        <div id="tab-expenses" class="dossier-tab-pane">
+          <div class="erp-panel-card mb-15 edit-ops-only">
+            <h4>Registrar Nuevo Gasto de Taller / Gestoría</h4>
+            <form id="form-add-expense" class="form-row-4 mt-10">
+              <div class="form-field">
+                <label for="exp-categoria">Rubro</label>
+                <select id="exp-categoria" required>
+                  <option value="MECANICO">Gasto Mecánico</option>
+                  <option value="HOJALATERIA">Hojalatería y Pintura</option>
+                  <option value="ESTETICA">Estética Automotriz</option>
+                  <option value="PLACAS">Placas / Gestoría</option>
+                  <option value="REFACTURACION">Refacturación</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="exp-monto">Monto (MXN)</label>
+                <input type="number" step="0.01" min="1" id="exp-monto" required placeholder="0.00" />
+              </div>
+              <div class="form-field">
+                <label for="exp-descripcion">Concepto / Proveedor</label>
+                <input type="text" id="exp-descripcion" required placeholder="Ej. Afinación mayor" />
+              </div>
+              <div class="form-field" style="justify-content: flex-end;">
+                <button type="submit" class="btn-primary-red">+ Agregar Gasto</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="table-responsive">
+            <table class="erp-table">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Categoría</th>
+                  <th>Descripción / Proveedor</th>
+                  <th>Monto</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-vehicle-expenses"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="tab-photos" class="dossier-tab-pane hidden">
+          <div class="erp-panel-card mb-15">
+            <div class="panel-header-flex">
+              <div>
+                <h4>Galería Fotográfica (Estándar: 5 a 12 Fotografías por Unidad)</h4>
+                <p class="panel-desc">Selecciona varias imágenes a la vez desde tu teléfono o computadora. Se optimizan automáticamente para el catálogo público.</p>
+              </div>
+              <label class="btn-primary-red" id="lbl-upload-photos" style="cursor: pointer;">
+                + Subir Fotografías (Máx. 12)
+                <input type="file" id="input-upload-photos" accept="image/*" multiple class="hidden" />
+              </label>
+            </div>
+            <div id="photo-upload-status" class="field-hint mt-10"></div>
+          </div>
+
+          <div id="dossier-photos-grid" class="photos-manager-grid"></div>
+        </div>
+
+        <div id="tab-docs" class="dossier-tab-pane hidden">
+          <div class="erp-panel-card mb-15 edit-ops-only">
+            <h4>Subir Documentos Oficiales al Expediente Privado (PDF o Imagen)</h4>
+            <form id="form-upload-dossier-doc" class="form-row-3 mt-10">
+              <div class="form-field">
+                <label for="doc-slot-type">Módulo Documental</label>
+                <select id="doc-slot-type" required>
+                  <option value="tomaUnidadUrl">1. Expediente Toma de Unidad</option>
+                  <option value="facturaFiscalUrl">2. Factura Fiscal / Secuencia</option>
+                  <option value="contratoVentaUrl">3. Contrato de Venta / Pagarés</option>
+                  <option value="repuveDocUrl">4. Constancia REPUVE / Tenencias</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="input-dossier-file">Seleccionar Archivo(s)</label>
+                <input type="file" id="input-dossier-file" accept=".pdf,image/*" multiple required />
+              </div>
+              <div class="form-field" style="justify-content: flex-end;">
+                <button type="submit" id="btn-upload-doc" class="btn-primary-red">Subir Archivo(s)</button>
+              </div>
+            </form>
+            <div id="doc-upload-status" class="field-hint mt-10"></div>
+          </div>
+
+          <div id="dossier-docs-list" class="docs-slots-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       7. MODAL CIERRE COMERCIAL, CASCADA WATERFALL Y DISPARO TELEGRAM
+       ==================================================================== -->
+  <div id="sale-liquidation-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-xl">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">CIERRE COMERCIAL, CASCADA WATERFALL Y NOTIFICACIÓN TELEGRAM</span>
+          <h3 id="sale-modal-title">Liquidación y Cierre de Venta de Unidad</h3>
+        </div>
+        <button type="button" id="btn-close-sale-modal" class="btn-icon-close">&times;</button>
+      </div>
+
+      <form id="form-sale-liquidation" class="modal-body modal-scroll-body">
+        <input type="hidden" id="sale-vin" />
+        <div id="sale-form-alert" class="alert-box hidden"></div>
+
+        <div class="form-section-box">
+          <h4 class="form-section-title">1. Datos de Cierre Comercial, Cliente y Modalidad de Pago</h4>
+          <div class="form-row-4">
+            <div class="form-field">
+              <label for="sale-fecha">Fecha de Venta</label>
+              <input type="date" id="sale-fecha" required />
+            </div>
+            <div class="form-field">
+              <label for="sale-tipo">Modalidad de Venta</label>
+              <select id="sale-tipo" required>
+                <option value="Contado">Contado (Liquidación inmediata)</option>
+                <option value="Financiamiento Bancario">Financiamiento Bancario / Financiera</option>
+                <option value="Crédito Casa">Crédito Casa Tasa 0% (Retiene liquidación)</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="sale-vendedor">Vendedor Asignado</label>
+              <input type="text" id="sale-vendedor" required placeholder="Ej. Armando, Grace, Leonel..." list="sellers-datalist" />
+              <datalist id="sellers-datalist">
+                <option value="Armando"></option>
+                <option value="Grace"></option>
+                <option value="Leonel"></option>
+              </datalist>
+            </div>
+            <div class="form-field">
+              <label for="sale-factura-folio">Folio Factura / Control Fiscal</label>
+              <input type="text" id="sale-factura-folio" placeholder="Ej. FAC-2026-089" />
+            </div>
+          </div>
+
+          <div class="form-row-3 mt-10">
+            <div class="form-field">
+              <label for="sale-cliente-nombre">Nombre Completo del Comprador</label>
+              <input type="text" id="sale-cliente-nombre" required placeholder="Nombre del cliente" style="text-transform: uppercase;" />
+            </div>
+            <div class="form-field">
+              <label for="sale-cliente-tel">Teléfono Móvil del Comprador</label>
+              <input type="text" id="sale-cliente-tel" placeholder="951-000-00-00" />
+            </div>
+            <div class="form-field">
+              <label for="sale-cliente-dir">Dirección de Residencia</label>
+              <input type="text" id="sale-cliente-dir" placeholder="Calle, Número, Colonia" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section-box">
+          <div class="section-header-inline">
+            <h4 class="form-section-title">2. Estructura Financiera de Cierre y Comisiones</h4>
+            <label class="inline-check-label">
+              <input type="checkbox" id="sale-override-profit" /> Activar Override Manual
+            </label>
+          </div>
+
+          <div class="form-row-4">
+            <div class="form-field">
+              <label for="sale-costo-total">Costo Total Unidad (Fijo)</label>
+              <input type="number" step="0.01" id="sale-costo-total" readonly class="input-readonly-highlight" />
+            </div>
+            <div class="form-field">
+              <label for="sale-precio-final">Precio Venta Final Cerrado (MXN)</label>
+              <input type="number" step="0.01" min="0" id="sale-precio-final" required />
+            </div>
+            <div class="form-field">
+              <label for="sale-enganche">Monto de Enganche</label>
+              <input type="number" step="0.01" min="0" id="sale-enganche" value="0" />
+            </div>
+            <div class="form-field">
+              <label for="sale-desembolso">Desembolso Banco / Financiado</label>
+              <input type="number" step="0.01" min="0" id="sale-desembolso" value="0" />
+            </div>
+          </div>
+
+          <div class="form-row-4 mt-10">
+            <div class="form-field">
+              <label for="sale-comision-trad">Comisión Tradicional Vendedor</label>
+              <input type="number" step="0.01" min="0" id="sale-comision-trad" value="0" />
+            </div>
+            <div class="form-field">
+              <label for="sale-comision-banco">Comisión Banco para Vendedor</label>
+              <input type="number" step="0.01" min="0" id="sale-comision-banco" value="0" />
+            </div>
+            <div class="form-field">
+              <label for="sale-comision-total">Comisión Total Vendedor</label>
+              <input type="number" step="0.01" id="sale-comision-total" readonly class="input-readonly-highlight" />
+            </div>
+            <div class="form-field">
+              <label for="sale-bono-lote">Bono Financiero Neto p/ Lote</label>
+              <input type="number" step="0.01" min="0" id="sale-bono-lote" value="0" />
+            </div>
+          </div>
+
+          <div class="form-row-3 mt-10 cost-summary-strip">
+            <div class="form-field">
+              <label for="sale-utilidad-neta">Utilidad Neta de la Unidad (MXN)</label>
+              <input type="number" step="0.01" id="sale-utilidad-neta" readonly class="input-readonly-highlight" />
+            </div>
+            <div class="form-field">
+              <label for="sale-aporte-fijos">
+                Aporte a Gastos Fijos (<span id="sale-wf-pct-label">30</span>%)
+              </label>
+              <input type="number" step="0.01" id="sale-aporte-fijos" readonly class="input-readonly-highlight" />
+            </div>
+            <div class="form-field">
+              <label for="sale-utilidad-distribuible">Utilidad Neta Distribuible a Socios</label>
+              <input type="number" step="0.01" id="sale-utilidad-distribuible" readonly class="input-readonly-highlight" />
+            </div>
+          </div>
+        </div>
+
+        <div id="sale-credit-config-box" class="form-section-box hidden">
+          <h4 class="form-section-title">3. Plan de Amortización Crédito Casa Tasa 0%</h4>
+          <div class="mismatch-banner error">
+            REGLA DE RETENCIÓN ACTIVA: La dispersión de capital y ganancia a socios queda en estatus RETENIDO POR COBRANZA hasta que el Saldo Restante llegue a $0.00.
+          </div>
+          <div class="form-row-4 mt-10">
+            <div class="form-field">
+              <label for="sale-loan-financiado">Monto Financiado</label>
+              <input type="number" step="0.01" id="sale-loan-financiado" readonly class="input-readonly-highlight" />
+            </div>
+            <div class="form-field">
+              <label for="sale-loan-plazo">Plazo (Meses)</label>
+              <input type="number" min="1" max="60" step="1" id="sale-loan-plazo" value="3" />
+            </div>
+            <div class="form-field">
+              <label for="sale-loan-diapago">Día de Pago Mensual</label>
+              <input type="number" min="1" max="31" step="1" id="sale-loan-diapago" value="15" />
+            </div>
+            <div class="form-field">
+              <label for="sale-loan-mensualidad">Mensualidad Fija (Tasa 0%)</label>
+              <input type="number" step="0.01" id="sale-loan-mensualidad" readonly class="input-readonly-highlight" />
+            </div>
+          </div>
+          <div class="form-row-2 mt-10">
+            <div class="form-field">
+              <label for="sale-loan-prox-venc">Próximo Vencimiento</label>
+              <input type="date" id="sale-loan-prox-venc" />
+            </div>
+            <div class="form-field">
+              <label for="sale-loan-notas">Notas de Garantía / Pagarés</label>
+              <input type="text" id="sale-loan-notas" placeholder="Ej. 3 pagarés firmados" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section-box">
+          <h4 class="form-section-title">4. Distribución Proporcional a Socios Inversionistas</h4>
+          <div class="table-responsive">
+            <table class="erp-table">
+              <thead>
+                <tr>
+                  <th>Socio Inversionista</th>
+                  <th>Capital Aportado</th>
+                  <th>% Participación</th>
+                  <th>Ganancia Asignada</th>
+                  <th>Devolución Total</th>
+                  <th>Estatus Dispersión</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-sale-waterfall-preview"></tbody>
+            </table>
+          </div>
+
+          <div class="form-field mt-10">
+            <label for="sale-audit-notes">Notas de Liquidación</label>
+            <input type="text" id="sale-audit-notes" placeholder="Opcional..." />
+          </div>
+        </div>
+
+        <div class="modal-footer-bar">
+          <button type="button" id="btn-cancel-sale-modal" class="btn-secondary-outline">Cancelar</button>
+          <button type="submit" id="btn-submit-sale-liquidation" class="btn-primary-red">
+            Ejecutar Cierre Comercial y Notificar Socios
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       8. MODAL ABONO / COBRO DE CRÉDITO CASA
+       ==================================================================== -->
+  <div id="loan-payment-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-xl">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">CONTROL DE AMORTIZACIÓN Y COBRANZA</span>
+          <h3 id="loan-modal-title">Expediente de Crédito Casa</h3>
+        </div>
+        <button type="button" id="btn-close-loan-modal" class="btn-icon-close">&times;</button>
+      </div>
+
+      <div class="modal-body modal-scroll-body">
+        <input type="hidden" id="pay-loan-vin" />
+
+        <div class="kpi-grid-preview">
+          <div class="kpi-card">
+            <span class="kpi-label">Monto Financiado</span>
+            <strong class="kpi-value" id="pay-kpi-financed">$0.00</strong>
+            <span class="kpi-foot" id="pay-kpi-plan-desc">Plazo: 0 meses</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Mensualidad Fija</span>
+            <strong class="kpi-value" id="pay-kpi-monthly">$0.00</strong>
+            <span class="kpi-foot" id="pay-kpi-payday">Día de pago: 15</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Total Amortizado</span>
+            <strong class="kpi-value" id="pay-kpi-amortized">$0.00</strong>
+            <span class="kpi-foot" id="pay-kpi-months-paid">0 meses cubiertos</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Saldo Restante</span>
+            <strong class="kpi-value" id="pay-kpi-remaining">$0.00</strong>
+            <span class="kpi-foot" id="pay-kpi-status-badge">PENDIENTE MES</span>
+          </div>
+        </div>
+
+        <form id="form-register-loan-payment" class="form-section-box edit-ops-only">
+          <h4 class="form-section-title">Registrar Cobro de Mensualidad / Abono a Capital</h4>
+          <div class="form-row-4">
+            <div class="form-field">
+              <label for="pay-fecha">Fecha de Pago</label>
+              <input type="date" id="pay-fecha" required />
+            </div>
+            <div class="form-field">
+              <label for="pay-monto">Monto Recibido (MXN)</label>
+              <input type="number" step="0.01" min="1" id="pay-monto" required />
+            </div>
+            <div class="form-field">
+              <label for="pay-metodo">Método de Pago</label>
+              <select id="pay-metodo" required>
+                <option value="Transferencia">Transferencia Bancaria</option>
+                <option value="Efectivo">Efectivo en Oficina</option>
+                <option value="Depósito">Depósito en Ventanilla</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="pay-marcar-mes">Estatus del Mes Actual</label>
+              <select id="pay-marcar-mes">
+                <option value="true">Marcar Mes Cubierto (Avanza vencimiento)</option>
+                <option value="false">Abono Parcial</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2 mt-10">
+            <div class="form-field">
+              <label for="pay-nota">Referencia / Folio</label>
+              <input type="text" id="pay-nota" placeholder="Ej. Pago vía SPEI" />
+            </div>
+            <div class="form-field" style="justify-content: flex-end;">
+              <button type="submit" id="btn-submit-loan-payment" class="btn-primary-red">
+                + Registrar Cobro y Recalcular Saldo
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <form id="form-edit-loan-params" class="form-section-box edit-ops-only">
+          <h4 class="form-section-title">Ajuste Manual de Calendario y Notas</h4>
+          <div class="form-row-4">
+            <div class="form-field">
+              <label for="edit-loan-prox-venc">Próximo Vencimiento</label>
+              <input type="date" id="edit-loan-prox-venc" required />
+            </div>
+            <div class="form-field">
+              <label for="edit-loan-pago-mes">¿Pago Mes Cubierto?</label>
+              <select id="edit-loan-pago-mes">
+                <option value="false">NO (Pendiente / Atrasado)</option>
+                <option value="true">SÍ (Al Día)</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="edit-loan-notas">Notas de Seguimiento</label>
+              <input type="text" id="edit-loan-notas" placeholder="Notas..." />
+            </div>
+            <div class="form-field" style="justify-content: flex-end;">
+              <button type="submit" class="btn-secondary-outline">Actualizar Cobranza</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="form-section-box">
+          <h4 class="form-section-title">Historial de Abonos Registrados</h4>
+          <div class="table-responsive">
+            <table class="erp-table">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>N° Pago</th>
+                  <th>Método</th>
+                  <th>Referencia / Nota</th>
+                  <th>Monto Abonado</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-loan-payments-history"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       9. MODAL CRÉDITO CASA MANUAL
+       ==================================================================== -->
+  <div id="manual-loan-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-xl">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">ALTA DIRECTA EN CARTERA DE COBRANZA</span>
+          <h3>Registrar Contrato de Crédito Casa (Tasa 0%)</h3>
+        </div>
+        <button type="button" id="btn-close-manual-loan" class="btn-icon-close">&times;</button>
+      </div>
+
+      <form id="form-manual-loan" class="modal-body">
+        <div class="form-row-3">
+          <div class="form-field">
+            <label for="ml-vin">VIN / N° de Serie (17 chars)</label>
+            <input type="text" id="ml-vin" maxlength="17" required placeholder="Ej. 3N1AB7AA3DL626653" style="text-transform: uppercase; font-family: monospace;" />
+          </div>
+          <div class="form-field">
+            <label for="ml-vehiculo">Vehículo (Marca / Modelo / Año)</label>
+            <input type="text" id="ml-vehiculo" required placeholder="Ej. NISSAN SENTRA 2013" style="text-transform: uppercase;" />
+          </div>
+          <div class="form-field">
+            <label for="ml-cliente">Nombre del Cliente</label>
+            <input type="text" id="ml-cliente" required placeholder="Nombre completo" style="text-transform: uppercase;" />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="ml-telefono">Teléfono Móvil</label>
+            <input type="text" id="ml-telefono" required placeholder="951-000-00-00" />
+          </div>
+          <div class="form-field">
+            <label for="ml-direccion">Dirección de Residencia</label>
+            <input type="text" id="ml-direccion" required placeholder="Calle, Colonia, Municipio" />
+          </div>
+        </div>
+
+        <div class="form-row-4">
+          <div class="form-field">
+            <label for="ml-precio">Precio Venta Final (MXN)</label>
+            <input type="number" step="0.01" min="1" id="ml-precio" required />
+          </div>
+          <div class="form-field">
+            <label for="ml-enganche">Monto Enganche (MXN)</label>
+            <input type="number" step="0.01" min="0" id="ml-enganche" required />
+          </div>
+          <div class="form-field">
+            <label for="ml-plazo">Plazo (Meses)</label>
+            <input type="number" step="1" min="1" max="60" id="ml-plazo" required value="3" />
+          </div>
+          <div class="form-field">
+            <label for="ml-diapago">Día de Pago (1-31)</label>
+            <input type="number" step="1" min="1" max="31" id="ml-diapago" required value="15" />
+          </div>
+        </div>
+
+        <div class="form-row-3">
+          <div class="form-field">
+            <label for="ml-meses-pagados">Meses Pagados Iniciales</label>
+            <input type="number" step="1" min="0" id="ml-meses-pagados" value="0" />
+          </div>
+          <div class="form-field">
+            <label for="ml-prox-venc">Próximo Vencimiento</label>
+            <input type="date" id="ml-prox-venc" required />
+          </div>
+          <div class="form-field">
+            <label for="ml-notas">Notas de Seguimiento</label>
+            <input type="text" id="ml-notas" placeholder="Observaciones..." />
+          </div>
+        </div>
+
+        <div class="modal-footer-bar">
+          <button type="button" id="btn-cancel-manual-loan" class="btn-secondary-outline">Cancelar</button>
+          <button type="submit" class="btn-primary-red">Guardar Crédito Casa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DESBLOQUEO AUTOMÁTICO SILENCIOSO DEL SPLASH SCREEN -->
+  <script>
+    (function () {
+      function hideSplashSafe() {
+        var sp = document.getElementById("splash-screen");
+        if (sp) sp.classList.add("fade-out");
+      }
+      setTimeout(hideSplashSafe, 1400);
+      window.addEventListener("load", function () {
+        setTimeout(hideSplashSafe, 800);
+      });
+    })();
+  </script>
+
+  <!-- ARRANQUE MODULAR ES6 -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
